@@ -166,7 +166,7 @@ struct BillsView: View {
                 .buttonStyle(.plain)
 
                 if !bill.isPaid {
-                    ShareLink(item: ReminderICS(bill: bill)) {
+                    ShareLink(item: ReminderICS(bill: bill).fileURL) {
                         HStack(spacing: 6) {
                             Image(systemName: "calendar")
                                 .font(.system(size: 13, weight: .semibold))
@@ -275,6 +275,13 @@ struct ReminderICS: Transferable {
             "END:VCALENDAR"
         ]
         return lines.joined(separator: "\r\n")
+    }
+
+    var fileURL: URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("lembrete.ics")
+        try? Data(contents.utf8).write(to: url, options: .atomic)
+        return url
     }
 
     static var transferRepresentation: some TransferRepresentation {
