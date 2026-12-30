@@ -86,3 +86,5 @@ O código foi escrito e revisado, mas **não foi compilado** no ambiente onde
 foi gerado (Linux, sem Xcode). Ao abrir no Xcode, se aparecer algum erro de
 compilação pontual, ele costuma ser simples de corrigir — me mande a
 mensagem do erro que eu ajusto o código.
+
+Build: compilacao na nuvem via GitHub Actions (workflow build-ipa).
