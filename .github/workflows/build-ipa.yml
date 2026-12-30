@@ -1,0 +1,45 @@
+name: Build MyMoney IPA (sem assinatura)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Selecionar Xcode
+        run: xcodebuild -version
+      - name: Restaurar icone do app
+        run: base64 -D -i MyMoney/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png.b64 -o MyMoney/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+      - name: Compilar (sem assinatura)
+        run: |
+          xcodebuild -project MyMoney.xcodeproj -scheme MyMoney -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Empacotar IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/MyMoney.app Payload/
+          zip -r MyMoney.ipa Payload
+      - name: Publicar IPA (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyMoney-ipa
+          path: MyMoney.ipa
+      - name: Publicar instalador na Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: MyMoney build ${{ github.run_number }}
+          body: |
+            Instalador do MyMoney (MyMoney.ipa) compilado na nuvem, sem assinatura.
+
+            Para instalar no iPhone: baixe o MyMoney.ipa abaixo e instale pelo
+            AltStore ou Sideloadly no Windows com seu Apple ID gratuito.
+            A assinatura gratuita expira em 7 dias; renove pelo AltStore
+            (seus dados nao sao apagados na renovacao).
+          files: MyMoney.ipa
